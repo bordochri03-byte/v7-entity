@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>V6</title>
+
+<style>
+body{
+  margin:0;
+  background:#0b0b0b;
+  color:white;
+  font-family: monospace;
+}
+
+#chat{
+  height:85vh;
+  overflow:auto;
+  padding:10px;
+}
+
+input{
+  width:100%;
+  padding:15px;
+  border:none;
+  background:#111;
+  color:white;
+}
+</style>
+</head>
+
+<body>
+
+<div id="chat"></div>
+<input id="input" placeholder="scrivi..."/>
+
+<script>
+
+const chat=document.getElementById("chat");
+const input=document.getElementById("input");
+
+function log(t){
+  const d=document.createElement("div");
+  d.innerText=t;
+  chat.appendChild(d);
+}
+
+async function send(){
+
+  const text=input.value;
+  input.value="";
+
+  const r=await fetch("/chat",{
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({input:text})
+  });
+
+  const d=await r.json();
+
+  log("TU: "+text);
+  log("AI: "+d.reply);
+
+  if(d.event) log("EVENTO: "+d.event);
+}
+
+input.addEventListener("keydown",(e)=>{
+  if(e.key==="Enter") send();
+});
+
+</script>
+
+</body>
+</html>
